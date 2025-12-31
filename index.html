@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COW-MIND AI | O.B. EDITION</title>
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="icon" href="https://emoji.re/e/1f42e.png">
+    
+    <style>
+        :root { --bg: #000000; --chat-ai: #ffffff; --chat-user: #1a1a1a; --accent: #00ff99; }
+        body { background: var(--bg); color: white; font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+        /* Header con Logo Mucca */
+        .header { padding: 15px; text-align: center; border-bottom: 1px solid #222; background: #050505; }
+        .logo { font-size: 45px; margin-bottom: 5px; }
+        .status { font-size: 10px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; font-weight: bold; }
+
+        /* Area Chat */
+        #chat-flow { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; background: var(--bg); }
+        .bubble { max-width: 85%; padding: 12px 18px; border-radius: 20px; font-size: 15px; line-height: 1.5; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        .ai { align-self: flex-start; background: var(--chat-ai); color: #000; border-bottom-left-radius: 4px; font-weight: 500; }
+        .user { align-self: flex-end; background: var(--chat-user); color: #fff; border-bottom-right-radius: 4px; border: 1px solid #333; }
+
+        /* Input Area */
+        .input-box { padding: 15px; background: #0a0a0a; border-top: 1px solid #222; display: flex; gap: 10px; }
+        input { flex: 1; background: #111; border: 1px solid #333; padding: 12px 20px; border-radius: 25px; color: white; outline: none; font-size: 16px; }
+        input:focus { border-color: var(--accent); }
+        button { background: var(--accent); color: black; border: none; width: 45px; height: 45px; border-radius: 50%; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+
+        #knowledge-count { font-size: 10px; color: #555; margin-top: 8px; font-family: monospace; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="logo">🐮</div>
+        <div class="status">COW-MIND NEURAL LINK</div>
+        <div id="knowledge-count">DATABASE: 0 CONCETTI</div>
+    </div>
+
+    <div id="chat-flow">
+        <div class="bubble ai">Sistema pronto, Comandante O.B. Insegnami le regole del cibo per la missione 3025. Usa "Impara che..." 🐄</div>
+    </div>
+
+    <div class="input-box">
+        <input type="text" id="user-in" placeholder="Scrivi al sistema..." autocomplete="off">
+        <button onclick="process()">></button>
+    </div>
+
+    <script>
+        const chat = document.getElementById('chat-flow');
+        const input = document.getElementById('user-in');
+        
+        // Carica la memoria dal database locale
+        let brain = JSON.parse(localStorage.getItem('cow_ai_brain')) || { knows: [] };
+
+        function updateDisplay() {
+            document.getElementById('knowledge-count').innerText = `DATABASE: ${brain.knows.length} CONCETTI`;
+        }
+
+        function process() {
+            const text = input.value.trim();
+            if (!text) return;
+
+            addBubble(text, 'user');
+            input.value = "";
+
+            setTimeout(() => {
+                const response = getAIResponse(text.toLowerCase());
+                addBubble(response, 'ai');
+                updateDisplay();
+            }, 600);
+        }
+
+        function getAIResponse(text) {
+            // APPRENDIMENTO
+            if (text.includes("impara che") || text.includes("ricorda che")) {
+                let fact = text.replace("impara che", "").replace("ricorda che", "").trim();
+                brain.knows.push(fact);
+                localStorage.setItem('cow_ai_brain', JSON.stringify(brain));
+                return `Affermativo, O.B. Ho archiviato nel nucleo: "${fact}". 🧠`;
+            }
+
+            // RICERCA NELLA MEMORIA
+            for (let fact of brain.knows) {
+                let keywords = fact.split(" ").filter(w => w.length > 3);
+                if (keywords.some(word => text.includes(word))) {
+                    return `I miei dati dicono: "${fact}". È corretto? 🐄`;
+                }
+            }
+
+            // RISPOSTE STANDARD
+            if (text.includes("3025")) return "Il 3025 è il nostro obiettivo primario. La disciplina attuale ne è la chiave.";
+            if (text.includes("chi sono")) return "Tu sei O.B., il comandante di questo sistema neurale.";
+            
+            return "Dato non trovato. Insegnami questo concetto con 'Impara che...' 🐮";
+        }
+
+        function addBubble(text, type) {
+            const b = document.createElement('div');
+            b.className = `bubble ${type}`;
+            b.innerText = text;
+            chat.appendChild(b);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        input.addEventListener('keypress', (e) => { if (e.key === 'Enter') process(); });
+        updateDisplay();
+    </script>
+</body>
+</html>
+
+
+
